@@ -1,4 +1,4 @@
-# Ashgrove & Co. — Django barbershop site
+# Ghost Cuts — Django barbershop site
 
     python -m venv .venv && source .venv/bin/activate
     pip install -r requirements.txt
