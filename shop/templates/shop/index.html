@@ -1,0 +1,61 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ shop.name }} — Barbers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'shop/site.css' %}"></head>
+<body>
+<nav><div class="wrap"><a class="logo" href="#top">{{ shop.name }}</a>
+<ul><li><a href="#services">Services</a></li><li><a href="#barbers">Barbers</a></li><li><a href="#gallery">Gallery</a></li><li><a href="#visit">Visit</a></li><li><a href="#book">Book</a></li></ul></div></nav>
+<header class="hero" id="top"><div class="wrap">
+<div class="eyebrow">Barbers · Est. 2014</div>
+<h1>The art of<br>the <em>ghost</em> cut.</h1>
+<p>Classic technique, considered detail, and an unhurried chair. Cuts, shaves and grooming by appointment.</p>
+<div class="row"><a class="btn" href="#book">Book an appointment</a><a class="btn ghost" href="#services">Services &amp; pricing</a></div>
+<div class="est"><span>Tue–Sat · 9–7</span><span>Walk-ins when space allows</span><span>{{ shop.address }}</span></div></div></header>
+
+<section class="light" id="services"><div class="wrap">
+<div class="head"><div><div class="eyebrow">The Menu</div><h2>Services &amp;<br>pricing</h2></div><p>Every service includes a hot towel finish and a consultation before the first cut.</p></div>
+<div class="svcs">{% for s in services %}<div class="svc"><h3>{{ s.name }}</h3><div class="price">${{ s.price|floatformat:"-2" }}</div><p>{{ s.description }}</p><small>{{ s.duration }} min</small></div>{% endfor %}</div>
+</div></section>
+
+<section id="barbers"><div class="wrap">
+<div class="head"><div><div class="eyebrow">The Chairs</div><h2>Meet your<br>barber</h2></div><p>Specialists, one standard. Choose whoever fits, or let us match you.</p></div>
+<div class="grid3">{% for b in barbers %}<article class="barber"><div class="ph">{% if b.photo %}<img src="{{ b.photo.url }}" alt="{{ b.name }}">{% else %}<span>Portrait · {{ b.name }}</span>{% endif %}</div>
+<h3>{{ b.name }}</h3><div class="role">{{ b.role }}</div><p>{{ b.bio }}</p><a href="#book" data-pick="{{ b.id }}">Book {{ b.name|truncatewords:1 }}</a></article>{% endfor %}</div>
+</div></section>
+
+<section id="book" style="background:var(--ink2)"><div class="wrap book">
+<div><div class="eyebrow">Reservations</div><h2>Reserve<br>your chair</h2><p class="lead">Pick a service, a barber and a time. We’ll confirm by text within the hour. Need to change something? Call us.</p></div>
+<div>
+<form id="f" novalidate data-slots="{% url 'slots' %}" data-book="{% url 'book' %}">{% csrf_token %}
+<div class="two"><div><label for="svc">Service</label><select id="svc">{% for s in services %}<option value="{{ s.id }}" data-duration="{{ s.duration }}">{{ s.name }} — ${{ s.price|floatformat:"-2" }}</option>{% endfor %}</select></div>
+<div><label for="bar">Barber</label><select id="bar"><option value="">No preference</option>{% for b in barbers %}<option value="{{ b.id }}">{{ b.name }}</option>{% endfor %}</select></div></div>
+<div><label for="date">Date</label><input type="date" id="date" value="{{ today }}" min="{{ today }}" max="{{ max_date }}"></div>
+<div><span class="lbl">Time</span><div class="slots" id="slots"></div></div>
+<div class="two"><div><label for="name">Name</label><input type="text" id="name" autocomplete="name" required></div>
+<div><label for="phone">Phone</label><input type="tel" id="phone" autocomplete="tel" required></div></div>
+<div><label for="email">Email (optional)</label><input type="email" id="email" autocomplete="email"></div>
+<div class="summary" id="sum"></div><div class="err" id="err" role="alert"></div>
+<button class="btn" type="submit" style="width:100%">Request appointment</button></form>
+<div id="done"><h3>Request received.</h3><p id="doneTxt"></p></div>
+</div></div></section>
+
+<section class="light" id="gallery"><div class="wrap">
+<div class="head"><div><div class="eyebrow">The Work</div><h2>Gallery</h2></div><p>Cuts, shaves and the shop floor.</p></div>
+<div class="gal">{% for g in gallery %}<div><img src="{{ g.image.url }}" alt="{{ g.caption }}" loading="lazy">{% if g.caption %}<span>{{ g.caption }}</span>{% endif %}</div>
+{% empty %}<div><span>Add photos in /admin</span></div><div></div><div></div><div></div><div></div><div></div><div></div>{% endfor %}</div>
+</div></section>
+
+<section id="visit"><div class="wrap visit">
+<div><div class="eyebrow">Find us</div><h2 style="font-size:clamp(38px,6vw,68px);margin-bottom:24px">Visit the shop</h2>
+<div class="map"><b></b><a href="https://www.google.com/maps/search/?api=1&amp;query={{ shop.address|urlencode }}" target="_blank" rel="noopener">Open in Maps ↗</a></div>
+<p style="opacity:.75;margin-top:16px">{{ shop.address }}<br>Street parking and a garage one block east.</p></div>
+<div class="contact"><div class="eyebrow">Hours</div>
+<table class="hours"><tr><td>Tuesday – Friday</td><td>9:00 – 19:00</td></tr><tr><td>Saturday</td><td>8:00 – 17:00</td></tr><tr><td>Sunday – Monday</td><td>Closed</td></tr></table>
+<div class="eyebrow">Contact</div>
+<a href="tel:{{ shop.phone }}">{{ shop.phone }}</a><a href="mailto:{{ shop.email }}">{{ shop.email }}</a><a href="https://instagram.com/{{ shop.instagram }}" target="_blank" rel="noopener">@{{ shop.instagram }}</a></div></div></section>
+<footer><div class="wrap"><span>© {% now "Y" %} {{ shop.name }} Barbers</span><span>Cuts · Shaves · Grooming</span></div></footer>
+<script src="{% static 'shop/booking.js' %}"></script>
+</body></html>
